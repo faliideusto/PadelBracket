@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ torneo.nombre }}{% endblock %}
+
+{% block content %}
+    <h1>{{ torneo.nombre }}</h1>
+
+    <p><strong>Club:</strong> {{ torneo.club.nombre }}</p>
+    <p><strong>Organizador:</strong> {{ torneo.organizador.username }}</p>
+    <p><strong>Fecha de inicio:</strong> {{ torneo.fecha_inicio }}</p>
+    <p><strong>Fecha de fin:</strong> {{ torneo.fecha_fin }}</p>
+    <p><strong>Estado:</strong> {{ torneo.estado }}</p>
+    <p><strong>Máximo de parejas:</strong> {{ torneo.max_parejas }}</p>
+
+    {% if user.is_authenticated %}
+        {% if torneo.estado == 'abierto' %}
+            <p><a href="{% url 'inscribirse_torneo' torneo.id %}">Inscribirse en este torneo</a></p>
+        {% else %}
+            <p>Las inscripciones para este torneo están cerradas.</p>
+        {% endif %}
+    {% else %}
+        <p><a href="{% url 'login' %}">Iniciar sesión</a> para inscribirte en este torneo.</p>
+    {% endif %}
+
+    <h2>Parejas inscritas</h2>
+
+    {% if inscripciones %}
+        <ul>
+            {% for inscripcion in inscripciones %}
+                <li>{{ inscripcion.pareja.nombre_pareja }}</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No hay parejas inscritas en este torneo.</p>
+    {% endif %}
+
+<h2>Cuadro del torneo</h2>
+
+{% if partidos_por_ronda %}
+    <div class="bracket">
+        {% for ronda, partidos in partidos_por_ronda.items %}
+            <div class="bracket-round bracket-round-{{ forloop.counter }}">
+                <h3>{{ ronda }}</h3>
+
+                <div class="bracket-matches">
+                    {% for partido in partidos %}
+                        <div class="match-card">
+                            <div class="match-team {% if partido.ganador == partido.pareja_a %}winner{% endif %} {% if partido.pareja_a and 'BYE' in partido.pareja_a.nombre_pareja %}bye{% endif %}">
+                                {% if partido.pareja_a %}
+                                    {{ partido.pareja_a.nombre_pareja }}
+                                {% else %}
+                                    Pendiente
+                                {% endif %}
+                            </div>
+
+                            <div class="match-team {% if partido.ganador == partido.pareja_b %}winner{% endif %} {% if partido.pareja_b and 'BYE' in partido.pareja_b.nombre_pareja %}bye{% endif %}">
+                                {% if partido.pareja_b %}
+                                    {{ partido.pareja_b.nombre_pareja }}
+                                {% else %}
+                                    Pendiente
+                                {% endif %}
+                            </div>
+
+                            <div class="match-info">
+                                {% if partido.resultado %}
+                                    <p><strong>Resultado:</strong> {{ partido.resultado }}</p>
+                                {% endif %}
+
+                                {% if partido.ganador %}
+                                    <p><strong>Ganador:</strong> {{ partido.ganador.nombre_pareja }}</p>
+                                {% endif %}
+
+                                {% if partido.pista %}
+                                    <p><strong>Pista:</strong> {{ partido.pista }}</p>
+                                {% endif %}
+
+                                {% if partido.fecha_partido %}
+                                    <p><strong>Fecha:</strong> {{ partido.fecha_partido }}</p>
+                                {% endif %}
+
+                                {% if partido.hora_partido %}
+                                    <p><strong>Hora:</strong> {{ partido.hora_partido }}</p>
+                                {% endif %}
+                            </div>
+
+                            {% if user.is_authenticated and user == torneo.organizador %}
+                                <p class="match-actions">
+                                    <a href="{% url 'editar_partido' partido.id %}">Editar partido</a>
+                                </p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p>No hay partidos registrados en este torneo.</p>
+{% endif %}
+
+    <p><a href="{% url 'lista_torneos' %}">Volver a la lista de torneos</a></p>
+{% endblock %}

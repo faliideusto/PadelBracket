@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PadelBracket{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const buscador = document.getElementById("buscadorTorneos");
+
+    if (buscador) {
+        buscador.addEventListener("input", function () {
+            const texto = buscador.value.toLowerCase();
+            const torneos = document.querySelectorAll(".torneo-item");
+
+            torneos.forEach(function (torneo) {
+                const nombre = torneo.dataset.nombre;
+
+                if (nombre.includes(texto)) {
+                    torneo.style.display = "";
+                } else {
+                    torneo.style.display = "none";
+                }
+            });
+        });
+    }
+});
+</script>
+<body>
+    <header>
+        <h1><a href="{% url 'lista_torneos' %}">PadelBracket</a></h1>
+
+        <nav>
+            {% if user.is_authenticated %}
+                <span>Has iniciado sesión como <strong>{{ user.username }}</strong></span>
+
+                <a href="{% url 'crear_pareja' %}">Crear pareja</a>
+
+                {% if user.perfil.rol == 'organizador' %}
+                    <a href="{% url 'crear_torneo' %}">Crear torneo</a>
+                    <a href="{% url 'mis_torneos' %}">Mis torneos</a>
+                {% endif %}
+
+                <a href="{% url 'logout' %}">Cerrar sesión</a>
+            {% else %}
+                <a href="{% url 'login' %}">Iniciar sesión</a>
+                <a href="{% url 'registro' %}">Registrarse</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main>
+        {% if messages %}
+            {% for message in messages %}
+                <div class="
+                    {% if message.tags == 'success' %}
+                        success-message
+                    {% elif message.tags == 'error' %}
+                        error-message
+                    {% else %}
+                        warning-message
+                    {% endif %}
+                ">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+    </main>
+</body>
+</html>

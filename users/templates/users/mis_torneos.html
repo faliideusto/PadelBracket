@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Mis torneos{% endblock %}
+
+{% block content %}
+    <h1>Mis torneos</h1>
+
+    {% if torneos %}
+        <ul>
+            {% for torneo in torneos %}
+                <li>
+                    <strong><a href="{% url 'detalle_torneo' torneo.id %}">{{ torneo.nombre }}</a></strong><br>
+                    Club: {{ torneo.club.nombre }}<br>
+                    Fecha de inicio: {{ torneo.fecha_inicio }}<br>
+                    Fecha de fin: {{ torneo.fecha_fin }}<br>
+                    Estado: {{ torneo.estado }}<br>
+                    Máximo de parejas: {{ torneo.max_parejas }}
+                    <p> 
+                        <a href="{% url 'editar_torneo' torneo.id %}">Editar</a>
+                        <a href="{% url 'eliminar_torneo' torneo.id %}">Eliminar</a>
+                        <a href="{% url 'gestionar_inscripciones' torneo.id %}">Gestionar inscripciones</a>
+                    </p>
+                </li>
+                <hr>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No has creado ningún torneo todavía.</p>
+    {% endif %}
+{% endblock %}

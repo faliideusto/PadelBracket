@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Crear pareja{% endblock %}
+
+{% block content %}
+    <h1>Crear pareja</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Crear pareja</button>
+    </form>
+
+    <p><a href="{% url 'lista_torneos' %}">Volver a la lista de torneos</a></p>
+{% endblock %}

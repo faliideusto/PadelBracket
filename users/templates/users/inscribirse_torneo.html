@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Inscribirse en torneo{% endblock %}
+
+{% block content %}
+    <h1>Inscribirse en {{ torneo.nombre }}</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Inscribirse</button>
+    </form>
+
+    <p><a href="{% url 'detalle_torneo' torneo.id %}">Volver al torneo</a></p>
+{% endblock %}

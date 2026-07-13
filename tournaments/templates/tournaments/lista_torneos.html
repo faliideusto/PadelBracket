@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Lista de torneos{% endblock %}
+
+{% block content %}
+    <h1>Lista de torneos</h1>
+    <input type="text" id="buscadorTorneos" placeholder="Buscar torneo por nombre...">
+    {% if torneos %}
+        <ul>
+            {% for torneo in torneos %}
+                <li class="torneo-item" data-nombre="{{ torneo.nombre|lower }}">
+                    <strong><a href="{% url 'detalle_torneo' torneo.id %}">{{ torneo.nombre }}</a></strong><br>
+                    Club: {{ torneo.club.nombre }}<br>
+                    Organizador: {{ torneo.organizador.username }}<br>
+                    Fecha de inicio: {{ torneo.fecha_inicio }}<br>
+                    Fecha de fin: {{ torneo.fecha_fin }}<br>
+                    Estado: {{ torneo.estado }}<br>
+                    Máximo de parejas: {{ torneo.max_parejas }}
+                </li>
+                <hr>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No hay torneos registrados.</p>
+    {% endif %}
+{% endblock %}

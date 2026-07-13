@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Gestionar inscripciones{% endblock %}
+
+{% block content %}
+    <h1>Inscripciones de {{ torneo.nombre }}</h1>
+    <p>
+    <a href="{% url 'generar_cuadro' torneo.id %}">Generar cuadro automáticamente</a>
+    </p>
+
+    {% if inscripciones %}
+        <ul>
+            {% for inscripcion in inscripciones %}
+                <li>
+                    <strong>{{ inscripcion.pareja.nombre_pareja }}</strong><br>
+                    Jugador 1: {{ inscripcion.pareja.jugador_1.username }}<br>
+                    Jugador 2: {{ inscripcion.pareja.jugador_2.username }}<br>
+                    Estado: {{ inscripcion.estado }}<br>
+                    Fecha de inscripción: {{ inscripcion.fecha_inscripcion }}<br>
+
+                    <p>
+                        <a href="{% url 'eliminar_inscripcion' inscripcion.id %}">Eliminar inscripción</a>
+                    </p>
+                </li>
+                <hr>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Este torneo no tiene inscripciones.</p>
+    {% endif %}
+
+    <p><a href="{% url 'mis_torneos' %}">Volver a mis torneos</a></p>
+{% endblock %}
